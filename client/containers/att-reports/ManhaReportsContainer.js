@@ -41,9 +41,6 @@ const getColumns = (handleEditComment) => [
   { field: 'ofek_lessons', title: 'שיעורי אופק' },
   { field: 'ofek_discussing_lessons', title: 'דיון אופק' },
   { field: 'ofek_meeting', title: 'אסיפת הערכות', type: 'boolean' },
-  { field: 'regular_pay', title: 'שכר רגיל' },
-  { field: 'extra_pay', title: 'שכר מיוחד' },
-  { field: 'total_pay', title: 'סה"כ שכר' },
   {
     field: 'salary_month',
     title: 'חודש שכר',
@@ -60,6 +57,9 @@ const getColumns = (handleEditComment) => [
       </>
     ),
   },
+  { field: 'regular_pay', title: 'שכר רגיל' },
+  { field: 'extra_pay', title: 'שכר מיוחד' },
+  { field: 'total_pay', title: 'סה"כ שכר' },
 ];
 const getFilters = () => [
   { field: 'teachers.name', label: 'מורה מנחה', type: 'text', operator: 'like' },
