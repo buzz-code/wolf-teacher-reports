@@ -1,4 +1,5 @@
 import { exportPdf } from '../../common-modules/server/utils/template';
+import { exportFitToPagePdf } from '../utils/printHelper';
 import { genericRouteWithController } from '../../common-modules/server/controllers/loader';
 
 const router = genericRouteWithController('att-report', 'AttReport', (router, ctrl) => {
@@ -45,6 +46,11 @@ const router = genericRouteWithController('att-report', 'AttReport', (router, ct
     router.route('/getTotalPayMonthlyReport')
         .get((req, res) => {
             ctrl.getTotalPayMonthlyReport(req, res);
+        });
+
+    router.route('/getManhaReport/export-pdf')
+        .post((req, res) => {
+            exportFitToPagePdf(req, res);
         });
 
     router.route('/:report/export-pdf')
