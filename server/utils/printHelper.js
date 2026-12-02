@@ -2,7 +2,8 @@ import fs from 'fs';
 import path from 'path';
 import archiver from 'archiver';
 import temp from 'temp';
-import { getFileName, getPdfStreamFromHtml, renderEjsTemplate } from '../../common-modules/server/utils/template';
+import moment from 'moment';
+import { downloadFileFromStream, getFileName, getPdfStreamFromHtml, renderEjsTemplate } from '../../common-modules/server/utils/template';
 import { getDiaryDataByGroupId } from './queryHelper';
 
 temp.track();
@@ -33,4 +34,17 @@ export async function getDiaryZipStream(groups, lessonCount = 8) {
     await archive.finalize();
     tempStream.close();
     return { fileStream: fs.createReadStream(tempStream.path), filename: 'יומנים' };
+}
+
+const commonExportTemplate = path.join(__dirname, '..', '..', 'common-modules', 'templates', 'export.ejs');
+// Full page width and a smaller font, so wide tables (e.g. a teacher with both hulia and ofek reports) keep every column
+const fitToPageStyle = '<style>.container{width:100%;max-width:none;} body{font-size:10px;} table,th,td{padding:2px;} th{border-width:2px;}</style>';
+
+export function exportFitToPagePdf(req, res) {
+    const { data, columns, fileName } = req.body;
+    const templateData = { data, columns, title: fileName, printedAt: moment().format('DD/MM/yyyy hh:mm:ss') };
+    renderEjsTemplate(commonExportTemplate, templateData)
+        .then(html => getPdfStreamFromHtml(html.replace('</head>', fitToPageStyle + '</head>'), { orientation: 'landscape' }))
+        .then(fileStream => downloadFileFromStream(fileStream, fileName, 'pdf', res))
+        .catch(err => res.status(500).json({ message: err.message }));
 }
